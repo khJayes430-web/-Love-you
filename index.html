@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#080711">
+<title>I Love You, Tuhina</title>
+<style>
+:root{--pink:#ff72c6;--rose:#ffb4df;--violet:#b78aff}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 43%,#28112f 0%,#110b20 42%,#05050b 100%);color:#fff;font-family:Georgia,serif}
+main{min-height:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;position:relative;isolation:isolate}
+main:before{content:"";position:absolute;width:min(75vw,520px);aspect-ratio:1;border-radius:50%;background:#e43caa18;filter:blur(65px);z-index:-1}
+h1{font-size:clamp(25px,5vw,40px);font-weight:400;letter-spacing:.13em;margin:0 0 6px;text-shadow:0 0 24px #ff72c6a0}
+.sub{font:10px/1.7 system-ui,sans-serif;letter-spacing:.27em;text-transform:uppercase;color:#dfb8dc;text-align:center}
+.scene{width:min(96vw,660px);height:min(68vh,610px);min-height:330px;display:grid;place-items:center;perspective:1000px;perspective-origin:50% 46%;overflow:visible}
+.heart-wrap{width:min(82vw,470px);height:min(58vh,470px);min-height:300px;position:relative;transform-style:preserve-3d;animation:turn 13s cubic-bezier(.45,.05,.55,.95) infinite}
+.heart-wrap:after{content:"";position:absolute;left:20%;right:20%;bottom:6%;height:12%;border-radius:50%;background:#f34cac55;filter:blur(28px);transform:rotateX(70deg) translateZ(-70px)}
+.layer{position:absolute;inset:0;transform-style:preserve-3d;display:grid;place-items:center}
+.word{position:absolute;white-space:nowrap;font:600 clamp(8px,1.55vw,12px)/1 system-ui,sans-serif;letter-spacing:.015em;color:var(--rose);text-shadow:0 0 8px #ff55bb88,0 1px 2px #170817;backface-visibility:hidden}
+.word.soft{color:#d5a7ff;text-shadow:0 0 9px #b78aff77}
+.word.front{color:#ffe0f3;text-shadow:0 0 10px #ff64c6,0 1px 2px #4b123d}
+.edge{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.caption{font:11px system-ui,sans-serif;letter-spacing:.08em;color:#d4bdd7;text-align:center;margin-top:0}
+button{margin-top:16px;border:1px solid #d98cc6;background:#ffffff0b;color:#ffe4f5;border-radius:30px;padding:11px 20px;font:13px system-ui;letter-spacing:.05em;backdrop-filter:blur(8px);cursor:pointer}
+button:active{transform:scale(.97)}
+@keyframes turn{0%,100%{transform:rotateX(-8deg) rotateY(-22deg)}50%{transform:rotateX(8deg) rotateY(22deg)}}
+@media(prefers-reduced-motion:reduce){.heart-wrap{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>I Love You</h1>
+  <div class="sub">in every language · with all my heart</div>
+  <div class="scene">
+    <div class="heart-wrap" id="heart">
+      <div class="edge" id="layers"></div>
+    </div>
+  </div>
+  <div class="caption">a thousand ways to say the same feeling</div>
+  <button id="spark">Send a little sparkle ✧</button>
+</main>
+<script>
+(() => {
+ const root=document.getElementById('heart'), stack=document.getElementById('layers');
+ const phrases=[
+  "I LOVE YOU","TE AMO","JE T’AIME","ICH LIEBE DICH","愛してる","사랑해",
+  "Я ТЕБЯ ЛЮБЛЮ","أحبك","আমি তোমাকে ভালোবাসি","હું તને પ્રેમ કરું છું",
+  "TI AMO","EU TE AMO","Σ’ ΑΓΑΠΩ","我爱你","நான் உன்னை காதலிக்கிறேன்",
+  "मुझे तुमसे प्यार है","আমি তোমায় ভালোবাসি","SUKI DA YO","KOCHAM CIĘ","ผมรักคุณ"
+ ];
+ // Fill an implicit heart silhouette with text on a gently rounded 3D volume.
+ const layers=11, rows=17, cols=21;
+ const all=[];
+ for(let layer=0;layer<layers;layer++){
+   const z=(layer-(layers-1)/2)*5.2;
+   const el=document.createElement('div');el.className='layer';
+   el.style.transform=`translateZ(${z}px)`;
+   stack.appendChild(el);
+   for(let r=0;r<rows;r++){
+     const y=-.86+r*(1.72/(rows-1));
+     for(let c=0;c<cols;c++){
+       const x=-.92+c*(1.84/(cols-1));
+       // Classic implicit heart curve, with a little margin from the silhouette.
+       const xx=x*1.08, yy=y*1.08;
+       const q=Math.pow(xx*xx+yy*yy-1,3)-xx*xx*Math.pow(yy,3);
+       if(q>-.02) continue;
+       // Avoid a perfectly solid rectangular word grid; keep the heart airy.
+       if(((r*7+c*11+layer*3)%5)===0) continue;
+       const span=document.createElement('span');
+       span.className='word '+(layer===layers-1?'front':((r+c)%4===0?'soft':''));
+       span.textContent=phrases[(r*cols+c*3+layer*5)%phrases.length];
+       span.style.left=(50+x*43)+'%';
+       span.style.top=(50-y*43)+'%';
+       span.style.opacity=(.42+(.58*(layer+1)/layers)).toFixed(2);
+       span.style.fontSize=(7.2+((r+c+layer)%3)*.8)+'px';
+       el.appendChild(span);
+     }
+   }
+ }
+ // A subtle bright outline on the front gives the heart a defined silhouette.
+ const outline=document.createElement('div');
+ outline.style.cssText='position:absolute;inset:8%;border:1px solid #ff9bd855;border-radius:48% 48% 42% 42%;transform:translateZ(31px) scale(.82);filter:drop-shadow(0 0 9px #ff69bd);clip-path:polygon(50% 96%,8% 58%,3% 35%,9% 17%,24% 8%,39% 13%,50% 27%,61% 13%,76% 8%,91% 17%,97% 35%,92% 58%);pointer-events:none';
+ root.appendChild(outline);
+ document.getElementById('spark').addEventListener('click',()=>{
+   root.animate([{filter:'brightness(1)'},{filter:'brightness(1.65) drop-shadow(0 0 25px #ff70c8)'},{filter:'brightness(1)'}],{duration:900,easing:'ease-out'});
+ });
+})();
+</script>
+</body>
+</html>
